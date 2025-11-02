@@ -1,6 +1,38 @@
 # 🚀 Inicio Rápido
 
-## Pasos para ejecutar la aplicación
+## 🐳 Opción Recomendada: Docker Compose
+
+La forma más sencilla de ejecutar la aplicación:
+
+### Producción:
+```bash
+docker-compose up --build
+```
+
+### Desarrollo (con hot-reload):
+```bash
+docker-compose -f docker-compose.dev.yml up --build
+```
+
+**Nota**: La primera vez descargará las imágenes Docker y los modelos (puede tardar varios minutos).
+
+La aplicación estará disponible en:
+- **Frontend**: `http://localhost:3000`
+- **Backend**: `http://localhost:8000`
+
+Para detener:
+```bash
+docker-compose down
+```
+
+Para ver logs:
+```bash
+docker-compose logs -f
+```
+
+---
+
+## 💻 Opción Alternativa: Instalación Local
 
 ### 1. Backend (Terminal 1)
 

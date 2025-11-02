@@ -40,8 +40,9 @@ const SQLGenerator = () => {
       formData.append('nl_query', nlQuery)
       formData.append('csv_file', csvFile)
 
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000'
       const response = await axios.post(
-        'http://localhost:8000/generate_sql',
+        `${apiUrl}/generate_sql`,
         formData,
         {
           headers: {

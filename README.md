@@ -14,25 +14,63 @@ Sistema completo de generación de consultas SQL a partir de lenguaje natural, u
 
 ```
 roy_demo/
-├── backend/               # Backend FastAPI
-│   ├── main.py           # API principal
-│   ├── sql_generator.py  # Lógica de generación SQL
-│   ├── requirements.txt  # Dependencias Python
-│   └── .env.example      # Ejemplo de configuración
-├── frontend/             # Frontend React + Vite
+├── backend/                  # Backend FastAPI
+│   ├── main.py              # API principal
+│   ├── sql_generator.py     # Lógica de generación SQL
+│   ├── requirements.txt     # Dependencias Python
+│   ├── Dockerfile           # Docker para backend
+│   └── .env.example         # Ejemplo de configuración
+├── frontend/                # Frontend React + Vite
 │   ├── src/
-│   │   ├── App.jsx       # Componente principal
-│   │   ├── main.jsx      # Punto de entrada
+│   │   ├── App.jsx          # Componente principal
+│   │   ├── main.jsx         # Punto de entrada
 │   │   └── components/
 │   │       └── SQLGenerator.jsx  # Componente de generación
-│   ├── package.json      # Dependencias Node
-│   └── vite.config.js    # Configuración Vite
+│   ├── package.json         # Dependencias Node
+│   ├── Dockerfile           # Docker para producción
+│   ├── Dockerfile.dev       # Docker para desarrollo
+│   ├── nginx.conf           # Configuración Nginx
+│   └── vite.config.js       # Configuración Vite
+├── docker-compose.yml       # Docker Compose (producción)
+├── docker-compose.dev.yml   # Docker Compose (desarrollo)
 └── README.md
 ```
 
 ## 🚀 Instalación y Configuración
 
-### Backend
+### 🐳 Opción 1: Docker Compose (Recomendado)
+
+La forma más sencilla de ejecutar la aplicación es usando Docker Compose:
+
+#### Producción:
+```bash
+docker-compose up --build
+```
+
+#### Desarrollo (con hot-reload):
+```bash
+docker-compose -f docker-compose.dev.yml up --build
+```
+
+**Nota**: La primera vez que ejecutes, Docker descargará las imágenes y los modelos (puede tardar varios minutos y requerir varios GB de espacio).
+
+La aplicación estará disponible en:
+- **Frontend**: `http://localhost:3000`
+- **Backend**: `http://localhost:8000`
+
+Para detener los contenedores:
+```bash
+docker-compose down
+```
+
+Para ver los logs:
+```bash
+docker-compose logs -f
+```
+
+### 💻 Opción 2: Instalación Local
+
+#### Backend
 
 1. **Crear entorno virtual**:
 ```bash
@@ -55,7 +93,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 El backend estará disponible en `http://localhost:8000`
 
-### Frontend
+#### Frontend
 
 1. **Instalar dependencias**:
 ```bash
@@ -92,6 +130,14 @@ Carlos López,72,39.5,2024-01-18,Fiebre alta
 
 ## 🔧 Requisitos del Sistema
 
+### Para Docker:
+- **Docker**: 20.10 o superior
+- **Docker Compose**: 2.0 o superior
+- **RAM**: Mínimo 8GB (recomendado 16GB para modelos grandes)
+- **Espacio en disco**: ~15GB (imágenes Docker + modelos)
+- **GPU**: Opcional pero recomendada para procesamiento más rápido
+
+### Para instalación local:
 - **Python**: 3.8 o superior
 - **Node.js**: 18 o superior
 - **RAM**: Mínimo 8GB (recomendado 16GB para modelos grandes)
@@ -141,6 +187,13 @@ Genera una consulta SQL a partir de lenguaje natural y un CSV.
 ### Frontend no se conecta al backend
 - Verifica que el backend esté ejecutándose en el puerto 8000
 - Revisa la configuración de CORS en `backend/main.py`
+- En Docker, asegúrate de que ambos servicios estén en la misma red
+
+### Problemas con Docker
+- **Contenedores no inician**: Verifica que los puertos 3000 y 8000 estén libres
+- **Modelos no se descargan**: Asegúrate de tener conexión a internet
+- **Memoria insuficiente**: Aumenta la memoria asignada a Docker en la configuración
+- **Permisos denegados**: En Linux, puede ser necesario agregar tu usuario al grupo docker
 
 ## 📄 Licencia
 
