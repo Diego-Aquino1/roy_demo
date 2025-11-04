@@ -45,9 +45,27 @@ status:
 backend-exec:
 	docker compose exec backend bash
 
-# Entrenar modelo (ejemplo)
+# Entrenar modelo (ejemplo rápido)
 train:
-	docker compose exec backend python -c "import requests; import json; print(json.dumps(requests.post('http://localhost:8000/api/train', json={'epochs': 50, 'batch_size': 8, 'learning_rate': 0.0001}).json(), indent=2))"
+	@echo "Entrenando modelo con 10 épocas (prueba rápida)..."
+	@curl -X POST "http://localhost:8000/api/train" \
+	  -H "Content-Type: application/json" \
+	  -d '{"epochs": 10, "batch_size": 4, "learning_rate": 0.0001}' | python3 -m json.tool || echo "Error en entrenamiento"
+
+# Entrenar modelo completo (300 épocas)
+train-full:
+	@echo "Entrenando modelo completo (300 épocas)..."
+	@curl -X POST "http://localhost:8000/api/train" \
+	  -H "Content-Type: application/json" \
+	  -d '{"epochs": 300, "batch_size": 16, "learning_rate": 0.0001}' | python3 -m json.tool || echo "Error en entrenamiento"
+
+# Verificar sistema
+verify:
+	@./verify_setup.sh
+
+# Probar entrenamiento
+test:
+	@./test_training.sh
 
 # Ayuda
 help:
@@ -63,5 +81,8 @@ help:
 	@echo "  make restart     - Reiniciar servicios"
 	@echo "  make status      - Ver estado de servicios"
 	@echo "  make backend-exec - Abrir shell en backend"
-	@echo "  make train       - Entrenar modelo (ejemplo)"
+	@echo "  make train       - Entrenar modelo (10 épocas - prueba rápida)"
+	@echo "  make train-full  - Entrenar modelo completo (300 épocas)"
+	@echo "  make verify      - Verificar sistema completo"
+	@echo "  make test        - Probar entrenamiento y generación"
 
