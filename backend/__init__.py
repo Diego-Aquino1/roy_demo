@@ -1,2 +1,0 @@
-# Backend NL2SQL
-

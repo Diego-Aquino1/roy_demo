@@ -1,0 +1,5 @@
+natural_query,sql_query
+"Show female patients with high lactate values","SELECT p.patient_id, p.gender, l.lactate FROM patients p JOIN lab_results l ON p.patient_id=l.patient_id WHERE p.gender='F' AND l.lactate>2;"
+"Count patients in ICU","SELECT COUNT(DISTINCT p.patient_id) FROM patients p JOIN admissions a ON p.patient_id=a.patient_id WHERE a.icu_stay_count>0;"
+"Find patients with temperature above 38","SELECT p.patient_id, v.temperature FROM patients p JOIN vital_signs v ON p.patient_id=v.patient_id WHERE v.temperature>38;"
+

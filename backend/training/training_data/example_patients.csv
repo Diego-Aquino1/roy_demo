@@ -1,0 +1,7 @@
+patient_id,first_name,last_name,gender,age,date_of_birth
+1,John,Doe,M,45,1978-05-15
+2,Jane,Smith,F,32,1991-08-22
+3,Michael,Johnson,M,67,1956-03-10
+4,Emily,Williams,F,28,1995-11-05
+5,Robert,Brown,M,55,1968-07-18
+

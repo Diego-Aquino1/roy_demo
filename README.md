@@ -1,200 +1,177 @@
-# NL2SQL - Sistema de Generación de Consultas SQL
+# NL2SQL Clinical System
 
-Sistema completo de generación de consultas SQL a partir de lenguaje natural, utilizando modelos Transformer especializados (TaBERT + BART).
+Sistema completo de conversión de lenguaje natural a SQL (NL2SQL) enfocado en el dominio clínico (EHR/ICU), implementado desde cero usando **PyTorch** y **NumPy** como únicas librerías externas para el modelo.
 
-## 🎯 Características
+## 🎯 Características Principales
 
-- **Procesamiento de Lenguaje Natural**: Convierte consultas en texto natural a SQL estructurado
-- **Análisis de CSV**: Procesa archivos CSV y extrae esquemas automáticamente
-- **Modelos Avanzados**: Utiliza TaBERT para comprensión tabular y BART para generación de SQL
-- **Interfaz Web Moderna**: UI limpia y profesional con React y TailwindCSS
-- **API REST**: Backend robusto con FastAPI
+- ✅ Modelo Transformer encoder-decoder implementado desde cero (tipo BART)
+- ✅ Soporte para información tabular al estilo TaBERT
+- ✅ Manejo de consultas largas, complejas y con errores ortográficos
+- ✅ Soporte para múltiples tablas CSV simultáneamente
+- ✅ Generación de SQL complejo con JOINs, GROUP BY, WHERE, etc.
+- ✅ Entrenamiento configurable (por defecto 300 épocas)
+- ✅ Código completamente documentado con comentarios explicativos
 
 ## 📁 Estructura del Proyecto
 
 ```
-roy_demo/
-├── backend/                  # Backend FastAPI
-│   ├── main.py              # API principal
-│   ├── sql_generator.py     # Lógica de generación SQL
-│   ├── requirements.txt     # Dependencias Python
-│   ├── Dockerfile           # Docker para backend
-│   └── .env.example         # Ejemplo de configuración
-├── frontend/                # Frontend React + Vite
-│   ├── src/
-│   │   ├── App.jsx          # Componente principal
-│   │   ├── main.jsx         # Punto de entrada
-│   │   └── components/
-│   │       └── SQLGenerator.jsx  # Componente de generación
-│   ├── package.json         # Dependencias Node
-│   ├── Dockerfile           # Docker para producción
-│   ├── Dockerfile.dev       # Docker para desarrollo
-│   ├── nginx.conf           # Configuración Nginx
-│   └── vite.config.js       # Configuración Vite
-├── docker-compose.yml       # Docker Compose (producción)
-├── docker-compose.dev.yml   # Docker Compose (desarrollo)
-└── README.md
+nl2sql_app/
+├── backend/
+│   ├── main.py                 # Punto de entrada del servidor
+│   ├── app.py                  # Aplicación FastAPI principal
+│   ├── model/                  # Modelo Transformer
+│   │   ├── clinic_nl2sql.py    # Modelo principal NL2SQL
+│   │   ├── transformer_block.py # Bloques encoder-decoder
+│   │   ├── positional_encoding.py # Encoding posicional
+│   │   ├── noise_augmentation.py # Aumentación de datos
+│   │   └── utils.py            # Utilidades (tokenización, CSV, etc.)
+│   ├── routes/                 # Endpoints de la API
+│   │   ├── train.py            # Entrenamiento del modelo
+│   │   ├── generate_sql.py     # Generación de SQL
+│   │   └── verify_model.py     # Verificación y evaluación
+│   ├── training/               # Datos de entrenamiento
+│   │   ├── training_data/      # Pares (query, SQL)
+│   │   └── vocab/              # Archivos de vocabulario
+│   ├── checkpoints/            # Modelos guardados
+│   └── verify/                 # Datos de prueba
+└── frontend/                   # Aplicación React
+    ├── src/
+    │   ├── components/         # Componentes React
+    │   ├── pages/              # Páginas
+    │   └── styles/             # Estilos
+    └── package.json
 ```
 
-## 🚀 Instalación y Configuración
+## 🚀 Instalación
 
-### 🐳 Opción 1: Docker Compose (Recomendado)
+### Backend
 
-La forma más sencilla de ejecutar la aplicación es usando Docker Compose:
-
-#### Producción:
-```bash
-docker-compose up --build
-```
-
-#### Desarrollo (con hot-reload):
-```bash
-docker-compose -f docker-compose.dev.yml up --build
-```
-
-**Nota**: La primera vez que ejecutes, Docker descargará las imágenes y los modelos (puede tardar varios minutos y requerir varios GB de espacio).
-
-La aplicación estará disponible en:
-- **Frontend**: `http://localhost:3000`
-- **Backend**: `http://localhost:8000`
-
-Para detener los contenedores:
-```bash
-docker-compose down
-```
-
-Para ver los logs:
-```bash
-docker-compose logs -f
-```
-
-### 💻 Opción 2: Instalación Local
-
-#### Backend
-
-1. **Crear entorno virtual**:
 ```bash
 cd backend
-python3 -m venv venv
-source venv/bin/activate  # En Windows: venv\Scripts\activate
+pip install -r ../requirements.txt
 ```
 
-2. **Instalar dependencias**:
-```bash
-pip install -r requirements.txt
-```
+### Frontend
 
-**Nota**: La primera vez que ejecutes la aplicación, los modelos TaBERT y BART se descargarán automáticamente (puede tardar varios minutos y requerir varios GB de espacio).
-
-3. **Ejecutar el servidor**:
-```bash
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
-
-El backend estará disponible en `http://localhost:8000`
-
-#### Frontend
-
-1. **Instalar dependencias**:
 ```bash
 cd frontend
 npm install
 ```
 
-2. **Ejecutar el servidor de desarrollo**:
+## 📖 Uso
+
+### 1. Entrenar el Modelo
+
 ```bash
+# Desde el directorio backend
+python -m uvicorn app:app --reload
+
+# O usar el script main.py
+python main.py
+```
+
+Luego, hacer una petición POST a `/api/train`:
+
+```bash
+curl -X POST "http://localhost:8000/api/train" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "epochs": 300,
+    "batch_size": 16,
+    "learning_rate": 0.0001
+  }'
+```
+
+### 2. Generar SQL
+
+```bash
+curl -X POST "http://localhost:8000/api/generate" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input_text": "show female patients with high lactate and troponin values",
+    "csv_files": ["patients.csv", "admissions.csv", "lab_results.csv"]
+  }'
+```
+
+### 3. Verificar el Modelo
+
+```bash
+curl "http://localhost:8000/api/verify"
+```
+
+### 4. Frontend
+
+```bash
+cd frontend
 npm run dev
 ```
 
-El frontend estará disponible en `http://localhost:3000`
+Abrir `http://localhost:3000` en el navegador.
 
-## 💻 Uso
+## 🔧 Configuración
 
-1. Abre el navegador en `http://localhost:3000`
-2. Ingresa una consulta en lenguaje natural en el campo de texto
-   - Ejemplo: "Muéstrame los pacientes mayores de 60 años que tuvieron fiebre alta y fueron dados de alta este mes"
-3. Sube un archivo CSV con los datos estructurados
-4. Haz clic en "Generar SQL"
-5. El sistema procesará la consulta y mostrará el SQL generado
+### Parámetros de Entrenamiento
 
-## 📊 Formato del CSV
+- `epochs`: Número de épocas (default: 300)
+- `batch_size`: Tamaño del batch (default: 16)
+- `learning_rate`: Tasa de aprendizaje (default: 0.0001)
+- `device`: Dispositivo ("cpu" o "cuda")
 
-El CSV debe tener columnas que representen los datos. Ejemplo:
+### Límites del Sistema
+
+- Máximo 8 tablas simultáneas
+- Máximo 50 MB por archivo CSV
+- Máximo 200 columnas por tabla
+- Longitud máxima de secuencia: 512 tokens
+
+## 📝 Formato de Datos
+
+### Datos de Entrenamiento
+
+CSV con columnas: `natural_query`, `sql_query`
 
 ```csv
-nombre,edad,temperatura,fecha_alta,diagnostico
-Juan Pérez,65,39.2,2024-01-15,Gripe
-María González,58,37.8,2024-01-20,Resfriado
-Carlos López,72,39.5,2024-01-18,Fiebre alta
+natural_query,sql_query
+"Show patients with high lactate","SELECT p.patient_id, l.lactate FROM patients p JOIN lab_results l ON p.patient_id=l.patient_id WHERE l.lactate>2;"
 ```
 
-## 🔧 Requisitos del Sistema
+### Archivos CSV de Tablas
 
-### Para Docker:
-- **Docker**: 20.10 o superior
-- **Docker Compose**: 2.0 o superior
-- **RAM**: Mínimo 8GB (recomendado 16GB para modelos grandes)
-- **Espacio en disco**: ~15GB (imágenes Docker + modelos)
-- **GPU**: Opcional pero recomendada para procesamiento más rápido
+Los CSV deben tener encabezados en la primera fila. El sistema detecta automáticamente relaciones basándose en columnas que terminan en `_id`.
 
-### Para instalación local:
-- **Python**: 3.8 o superior
-- **Node.js**: 18 o superior
-- **RAM**: Mínimo 8GB (recomendado 16GB para modelos grandes)
-- **Espacio en disco**: ~10GB para modelos descargados
-- **GPU**: Opcional pero recomendada para procesamiento más rápido
+## 🧠 Arquitectura del Modelo
 
-## 📝 Endpoints de la API
+El modelo implementa:
 
-### POST /generate_sql
+1. **Encoder**: Procesa consultas en lenguaje natural
+2. **Decoder**: Genera SQL token por token
+3. **Multi-Head Attention**: Mecanismo de atención
+4. **Positional Encoding**: Encoding posicional sinusoidal
+5. **Table-Aware Embeddings**: Enriquecimiento con información de tablas
 
-Genera una consulta SQL a partir de lenguaje natural y un CSV.
+## 📚 Documentación
 
-**Parámetros** (multipart/form-data):
-- `nl_query` (string): Consulta en lenguaje natural
-- `csv_file` (file): Archivo CSV
+Todo el código está documentado con comentarios explicativos que cubren:
 
-**Respuesta**:
-```json
-{
-  "status": "success",
-  "generated_sql": "SELECT nombre, edad, temperatura FROM csv_data WHERE edad > 60 AND temperatura > 38;"
-}
-```
+- Arquitectura del modelo
+- Proceso de entrenamiento
+- Sistema de tokenización
+- Generación de SQL
+- Manejo de múltiples tablas
+- Detección de relaciones
 
-## 🧠 Modelos Utilizados
+## 🎓 Características Técnicas
 
-- **TaBERT** (`facebook/tabert-base`): Comprensión semántica de estructuras tabulares
-- **BART** (`facebook/bart-large` o `bart-base`): Generación de lenguaje estructurado (SQL)
-
-## ⚠️ Notas Importantes
-
-1. **Primera ejecución**: La descarga de modelos puede tardar varios minutos
-2. **Memoria**: Los modelos requieren bastante RAM. Si tienes problemas, considera usar modelos más pequeños
-3. **Precisión**: La generación de SQL es aproximada. Siempre revisa el SQL generado antes de ejecutarlo
-4. **Fallback**: Si los modelos fallan, el sistema usa un generador basado en reglas simples
-
-## 🐛 Solución de Problemas
-
-### Error: "CUDA out of memory"
-- Usa CPU en lugar de GPU: Los modelos se cargarán automáticamente en CPU si no hay GPU disponible
-- Reduce el tamaño del CSV o procesa menos filas a la vez
-
-### Error: "Model not found"
-- Verifica tu conexión a internet para la descarga inicial
-- Los modelos se guardan en `~/.cache/huggingface/`
-
-### Frontend no se conecta al backend
-- Verifica que el backend esté ejecutándose en el puerto 8000
-- Revisa la configuración de CORS en `backend/main.py`
-- En Docker, asegúrate de que ambos servicios estén en la misma red
-
-### Problemas con Docker
-- **Contenedores no inician**: Verifica que los puertos 3000 y 8000 estén libres
-- **Modelos no se descargan**: Asegúrate de tener conexión a internet
-- **Memoria insuficiente**: Aumenta la memoria asignada a Docker en la configuración
-- **Permisos denegados**: En Linux, puede ser necesario agregar tu usuario al grupo docker
+- **Sin librerías de NLP**: Todo implementado desde cero
+- **Teacher Forcing**: Durante entrenamiento para eficiencia
+- **Beam Search**: Para generación (configurable)
+- **Robustez**: Maneja errores ortográficos mediante aumentación de datos
+- **Multitabla**: Detecta relaciones automáticamente
 
 ## 📄 Licencia
 
-Este proyecto es de código abierto y está disponible bajo la licencia MIT.
+Este proyecto es de uso educativo/académico.
+
+## 🤝 Contribuciones
+
+Este es un proyecto de demostración. Las mejoras y sugerencias son bienvenidas.

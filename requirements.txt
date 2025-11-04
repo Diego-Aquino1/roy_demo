@@ -1,0 +1,13 @@
+# Dependencias del proyecto NL2SQL Clinical System
+# Solo PyTorch y NumPy como librerías externas principales para el modelo
+# FastAPI y uvicorn para el backend
+# React y Vite para el frontend (instalado con npm)
+
+# Backend - Modelo y API
+torch>=2.0.0
+numpy>=1.24.0
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+pydantic>=2.0.0
+

@@ -1,0 +1,5 @@
+natural_query,sql_query
+"Show patients with more than 2 ICU admissions","SELECT p.patient_id, COUNT(a.admission_id) as admission_count FROM patients p JOIN admissions a ON p.patient_id=a.patient_id WHERE a.icu_stay_count>2 GROUP BY p.patient_id;"
+"Find male patients with high lactate","SELECT p.patient_id, p.gender, l.lactate FROM patients p JOIN lab_results l ON p.patient_id=l.patient_id WHERE p.gender='M' AND l.lactate>2;"
+"List patients with abnormal troponin levels","SELECT p.patient_id, l.troponin FROM patients p JOIN lab_results l ON p.patient_id=l.patient_id WHERE l.troponin>0.04;"
+
