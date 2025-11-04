@@ -1,6 +1,7 @@
 {
   "name": "nl2sql-frontend",
   "version": "1.0.0",
+  "type": "module",
   "description": "Frontend React para sistema NL2SQL clínico",
   "scripts": {
     "dev": "vite",
@@ -20,4 +21,3 @@
     "postcss": "^8.4.32"
   }
 }
-

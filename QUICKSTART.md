@@ -1,6 +1,24 @@
 # Guía de Inicio Rápido
 
-## 🚀 Configuración Inicial
+## 🐳 Opción 1: Docker (Más Fácil)
+
+```bash
+# Construir e iniciar servicios
+docker compose up -d
+
+# Entrenar modelo
+curl -X POST "http://localhost:8000/api/train" \
+  -H "Content-Type: application/json" \
+  -d '{"epochs": 50, "batch_size": 8, "learning_rate": 0.0001}'
+
+# Abrir navegador en http://localhost:3000
+```
+
+Ver [DOCKER.md](DOCKER.md) para más detalles.
+
+## 🚀 Opción 2: Instalación Manual
+
+### Configuración Inicial
 
 ### 1. Instalar Dependencias
 

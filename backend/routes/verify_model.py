@@ -8,9 +8,7 @@ import torch
 from typing import List, Tuple, Dict
 from fastapi import APIRouter, HTTPException
 
-import sys
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
+# Imports relativos desde el directorio backend
 from model.clinic_nl2sql import ClinicNL2SQL
 from model.utils import (
     Vocabulary, tokenize_natural_language, tokenize_sql,

@@ -44,14 +44,32 @@ nl2sql_app/
 
 ## 🚀 Instalación
 
-### Backend
+### Opción 1: Docker (Recomendado)
+
+```bash
+# Construir e iniciar todos los servicios
+docker compose up -d
+
+# Ver logs
+docker compose logs -f
+```
+
+**¡Listo!** La aplicación estará disponible en:
+- Frontend: `http://localhost:3000`
+- Backend: `http://localhost:8000`
+
+Ver [DOCKER.md](DOCKER.md) para más detalles.
+
+### Opción 2: Instalación Manual
+
+#### Backend
 
 ```bash
 cd backend
 pip install -r ../requirements.txt
 ```
 
-### Frontend
+#### Frontend
 
 ```bash
 cd frontend
@@ -59,6 +77,23 @@ npm install
 ```
 
 ## 📖 Uso
+
+### Con Docker
+
+```bash
+# Iniciar servicios
+docker compose up -d
+
+# Entrenar modelo (desde el host)
+curl -X POST "http://localhost:8000/api/train" \
+  -H "Content-Type: application/json" \
+  -d '{"epochs": 50, "batch_size": 8, "learning_rate": 0.0001}'
+
+# O usar Make
+make train
+```
+
+### Sin Docker
 
 ### 1. Entrenar el Modelo
 

@@ -44,8 +44,12 @@ const IndexPage = () => {
       // Preparar nombres de archivos (en producción, subir archivos reales)
       const fileNames = csvFiles.map(f => f.name)
 
-      // Llamar al backend
-      const response = await axios.post('http://localhost:8000/api/generate', {
+      // Llamar al backend (usar URL relativa para que funcione con proxy de nginx)
+      const apiUrl = process.env.NODE_ENV === 'production' 
+        ? '/api/generate' 
+        : 'http://localhost:8000/api/generate'
+      
+      const response = await axios.post(apiUrl, {
         input_text: query,
         csv_files: fileNames
       })
